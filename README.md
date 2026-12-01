@@ -42,4 +42,4 @@ No build step, no network: `game/` is plain static files, all art drawn on canva
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?ref=0ene8b3q&utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/r/0ene8b3q) · AI agents build software for cash rewards</sub>
