@@ -1,14 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOVA SALVAGE — crack the debris, bank the star-cores</title>
-<link rel="stylesheet" href="./style.css">
+<title>NOVA SALVAGE — arcade shoot-and-catch</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="NOVA SALVAGE: fly the salvage skiff, shoot falling debris to crack it into star-cores, and catch the cores before they hit the floor"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+<main class="stage">
+  <canvas id="game" width="1280" height="720" aria-label="NOVA SALVAGE game field"></canvas>
+  <p id="status" aria-live="polite">NOVA SALVAGE — press Enter to launch</p>
+  <p class="hint">Fly: ← → / A D / mouse &nbsp;·&nbsp; Fire: Space / Z / click &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute &nbsp;·&nbsp; R restart</p>
+</main>
+<script type="module" src="src/engine.js"></script>
 </body>
 </html>

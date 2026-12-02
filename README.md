@@ -28,15 +28,14 @@ No build step, no network: `game/` is plain static files, all art drawn on canva
 ## Layout
 
 - `game/index.html` — the page; `game/style.css` — the page around the canvas
-- `game/src/config.js` — every tuning number in one place
-- `game/src/random.js` — the seeded generator (fixed seeds replay the same game)
-- `game/src/audio.js` — synthesised sound effects, no audio files
-- `game/src/input.js` — keyboard and mouse
-- `game/src/entities.js` — the world: skiff, bullets, debris, cores, particles, scoring
-- `game/src/waves.js` — the wave director: what each wave throws, and when
-- `game/src/render.js` — everything drawn, HUD and overlays included
-- `game/src/shots.js` — the deterministic screenshot scenes (`?shot=title|play|danger|over`)
-- `game/src/main.js` — the loop, the state machine, and the sound cues
+- `game/src/tune.js` — every tuning number in one place
+- `game/src/rand.js` — the seeded generator (fixed seeds replay the same game)
+- `game/src/keys.js` — keyboard and mouse
+- `game/src/sound.js` — synthesised sound effects, no audio files
+- `game/src/world.js` — the world: skiff, bolts, debris, cores, physics, collisions, scoring
+- `game/src/draw.js` — everything drawn, HUD and overlays included
+- `game/src/stage.js` — the deterministic screenshot scenes (`?shot=title|play|danger|over`) and the autopilot
+- `game/src/engine.js` — the fixed-step loop, the state machine, and the sound cues
 - `main.ts` — hands the game in: copies `game/` and `screenshots/` and writes `dossier.json`
 - `screenshots/` — four real renders of the game's own code
 

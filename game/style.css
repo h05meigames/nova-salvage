@@ -1,28 +1,53 @@
-/* NOVA SALVAGE — the page around the canvas: full-window, no scroll, no chrome. */
+/* NOVA SALVAGE — the page around the canvas. */
+
+* {
+  box-sizing: border-box;
+}
+
 html,
 body {
   margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: #0a0e24;
+  padding: 0;
+  background: #05060f;
+  color: #f2f5ff;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage {
+  width: min(1280px, 100vw);
+  padding: 12px;
+  text-align: center;
 }
 
 #game {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   display: block;
-  touch-action: none;
+  width: 100%;
+  height: auto;
+  background: #070b1d;
+  border: 1px solid #2c3a68;
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
   cursor: crosshair;
 }
 
-/* Read aloud, never shown: the status line screen readers announce. */
 #status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 12px 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-height: 1.4em;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: #9aa7cc;
+  letter-spacing: 0.03em;
 }

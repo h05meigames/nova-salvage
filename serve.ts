@@ -1,21 +1,22 @@
-// A tiny static server for game/ (Node 22, standard library only), so NOVA
-// SALVAGE can be played locally without a build step: `node serve.ts`
-// serves game/ on http://localhost:8080 (or --port <n>). It sends the MIME
-// types a browser game needs, refuses any path outside game/, and otherwise
-// does nothing clever: this is a development convenience, not a web server
-// for the internet.
-import { createReadStream, statSync } from 'node:fs';
+// NOVA SALVAGE — a tiny static dev server (Node 22, standard library only).
+//
+// Serves game/ at the root so the game plays at http://localhost:8080:
+//
+//   node serve.ts            # port 8080
+//   node serve.ts --port 8093
+//
+// Only files under game/ are served; anything else is a 404. No network
+// access is needed and none is made.
+
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, resolve, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf('--port');
-const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
+const repoRoot = resolve(new URL('.', import.meta.url).pathname);
+const gameRoot = join(repoRoot, 'game');
 
-const MIME = {
+const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -24,42 +25,49 @@ const MIME = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
 };
 
-function mimeFor(file) {
-  return MIME[extname(file).toLowerCase()] ?? 'application/octet-stream';
+function portFromArgs(): number {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--port' && i + 1 < args.length) {
+      const n = Number(args[i + 1]);
+      if (Number.isInteger(n) && n > 0 && n < 65536) return n;
+    }
+    const m = /^--port=(\d+)$/.exec(args[i]);
+    if (m) return Number(m[1]);
+  }
+  return 8080;
 }
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
-  let pathname;
+function resolvePath(urlPath: string): string | null {
+  const clean = decodeURIComponent(urlPath.split('?')[0]);
+  const rel = clean === '/' ? 'index.html' : clean.replace(/^\//, '');
+  const full = normalize(join(gameRoot, rel));
+  if (!full.startsWith(gameRoot)) return null; // never escape game/
+  if (!existsSync(full) || !statSync(full).isFile()) return null;
+  return full;
+}
+
+const port = portFromArgs();
+const server = createServer((req, res) => {
+  const file = resolvePath(req.url || '/');
+  if (file === null) {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('not found\n');
+    return;
+  }
   try {
-    pathname = decodeURIComponent(url.pathname);
-  } catch {
-    response.writeHead(400).end('bad request');
-    return;
+    const body = readFileSync(file);
+    res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch (err) {
+    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end(`read error: ${err instanceof Error ? err.message : String(err)}\n`);
   }
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('forbidden');
-    return;
-  }
-  let size;
-  try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error('not a file');
-    size = stats.size;
-  } catch {
-    response.writeHead(404).end('not found');
-    return;
-  }
-  response.writeHead(200, {
-    'content-type': mimeFor(file),
-    'content-length': size,
-    'cache-control': 'no-store',
-  });
-  createReadStream(file).pipe(response);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`game/ is on http://localhost:${port}`);
+});
+
+server.listen(port, '127.0.0.1', () => {
+  console.log(`NOVA SALVAGE dev server: http://127.0.0.1:${port}/`);
 });
